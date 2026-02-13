@@ -1,26 +1,66 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: #FDFBF7;
+  --color-foreground: #2D3B2D;
+
+  --color-primary: #2D3B2D;
+  --color-primary-dark: #1A2E1A;
+  --color-primary-light: #E8EDE5;
+
+  --color-accent: #8B9E7C;
+  --color-accent-dark: #6B7F5E;
+
+  --color-success: #5A8A5A;
+  --color-danger: #C45B5B;
+
+  --color-cream: #FAF7F2;
+  --color-cream-dark: #F0EBE1;
+  --color-sage: #A3B18A;
+  --color-sage-light: #DAD7CD;
+  --color-olive: #606C38;
+  --color-warm: #DDA15E;
+
+  --color-neutral-50: #FAF7F2;
+  --color-neutral-100: #F0EBE1;
+  --color-neutral-200: #E2DDD3;
+  --color-neutral-300: #C8C2B6;
+  --color-neutral-400: #9C9688;
+  --color-neutral-500: #6B6558;
+  --color-neutral-600: #504B40;
+  --color-neutral-700: #3A362E;
+  --color-neutral-800: #2D3B2D;
+  --color-neutral-900: #1A2E1A;
+
+  --font-sans: "Inter", "Noto Sans Thai", sans-serif;
+  --font-serif: "Playfair Display", "Noto Sans Thai", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-neutral-300) transparent;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .font-serif {
+    font-family: var(--font-serif);
+  }
 }

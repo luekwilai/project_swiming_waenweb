@@ -60,7 +60,8 @@ export async function POST(request: NextRequest) {
 
     const holdExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
-    const bookings = await prisma.$transaction(async (tx: typeof prisma) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const bookings = await prisma.$transaction(async (tx: any) => {
       const updatedSession = await tx.session.update({
         where: { id: sessionId },
         data: { bookedCount: { increment: studentIds.length } },

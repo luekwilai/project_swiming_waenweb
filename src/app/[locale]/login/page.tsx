@@ -48,7 +48,22 @@ export default function LoginPage() {
       if (result?.error) {
         setLoginError(t("invalidCredentials"));
       } else {
-        router.push("/");
+        const params = new URLSearchParams(window.location.search);
+        const callbackUrl = params.get("callbackUrl");
+        if (callbackUrl) {
+          router.push(callbackUrl);
+        } else {
+          const res = await fetch("/api/auth/session");
+          const session = await res.json();
+          const role = session?.user?.role;
+          if (role === "ADMIN") {
+            router.push("/admin");
+          } else if (role === "INSTRUCTOR") {
+            router.push("/instructor");
+          } else {
+            router.push("/");
+          }
+        }
         router.refresh();
       }
     } catch {

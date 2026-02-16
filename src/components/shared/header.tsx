@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Waves, Menu, X, Globe, User } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { signOut } from "next-auth/react";
+
+type SessionUser = {
+  role?: string;
+};
 
 export function Header() {
   const t = useTranslations("common");
@@ -14,6 +19,7 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sessionUser, setSessionUser] = useState<SessionUser | null>(null);
 
   const navLinks = [
     { href: "/", label: t("home") },
@@ -25,6 +31,36 @@ export function Header() {
   const switchLocale = () => {
     const newLocale = locale === "th" ? "en" : "th";
     router.replace(pathname, { locale: newLocale });
+  };
+
+  useEffect(() => {
+    async function loadSession() {
+      try {
+        const res = await fetch("/api/auth/session", { cache: "no-store" });
+        if (!res.ok) {
+          setSessionUser(null);
+          return;
+        }
+        const session = await res.json();
+        setSessionUser(session?.user ?? null);
+      } catch {
+        setSessionUser(null);
+      }
+    }
+
+    loadSession();
+  }, [pathname]);
+
+  const dashboardHref = useMemo(() => {
+    if (sessionUser?.role === "ADMIN") return "/admin";
+    if (sessionUser?.role === "INSTRUCTOR") return "/instructor";
+    return "/profile";
+  }, [sessionUser?.role]);
+
+  const dashboardLabel = locale === "th" ? "แดชบอร์ด" : "Dashboard";
+
+  const handleLogout = async () => {
+    await signOut({ callbackUrl: `/${locale}/login` });
   };
 
   return (
@@ -66,17 +102,31 @@ export function Header() {
             <Globe className="h-4 w-4" />
             {locale === "th" ? "EN" : "TH"}
           </button>
-          <Link href="/login">
-            <Button variant="ghost" size="sm">
-              <User className="h-4 w-4" />
-              {t("login")}
-            </Button>
-          </Link>
-          <Link href="/register">
-            <Button size="sm">
-              {t("register")}
-            </Button>
-          </Link>
+          {sessionUser ? (
+            <>
+              <Link href={dashboardHref}>
+                <Button variant="ghost" size="sm">
+                  <User className="h-4 w-4" />
+                  {dashboardLabel}
+                </Button>
+              </Link>
+              <Button size="sm" variant="outline" onClick={handleLogout}>
+                {t("logout")}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link href="/login">
+                <Button variant="ghost" size="sm">
+                  <User className="h-4 w-4" />
+                  {t("login")}
+                </Button>
+              </Link>
+              <Link href="/register">
+                <Button size="sm">{t("register")}</Button>
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
@@ -114,18 +164,40 @@ export function Header() {
               <Globe className="h-4 w-4" />
               {locale === "th" ? "English" : "ไทย"}
             </button>
-            <Link
-              href="/login"
-              className="rounded-xl px-3 py-3 text-base font-medium text-neutral-500 hover:bg-primary-light/50"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              {t("login")}
-            </Link>
-            <Link href="/register" onClick={() => setMobileMenuOpen(false)}>
-              <Button className="mt-2 w-full">
-                {t("register")}
-              </Button>
-            </Link>
+            {sessionUser ? (
+              <>
+                <Link
+                  href={dashboardHref}
+                  className="rounded-xl px-3 py-3 text-base font-medium text-neutral-500 hover:bg-primary-light/50"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {dashboardLabel}
+                </Link>
+                <Button
+                  className="mt-2 w-full"
+                  variant="outline"
+                  onClick={async () => {
+                    setMobileMenuOpen(false);
+                    await handleLogout();
+                  }}
+                >
+                  {t("logout")}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="rounded-xl px-3 py-3 text-base font-medium text-neutral-500 hover:bg-primary-light/50"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {t("login")}
+                </Link>
+                <Link href="/register" onClick={() => setMobileMenuOpen(false)}>
+                  <Button className="mt-2 w-full">{t("register")}</Button>
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       )}

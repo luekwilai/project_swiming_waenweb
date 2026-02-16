@@ -61,13 +61,17 @@ export default async function middleware(req: NextRequest) {
     // Admin route check
     if (adminRoutes.some((r) => pathnameWithoutLocale.startsWith(r)) && role !== "ADMIN") {
       const locale = pathname.startsWith("/en") ? "en" : "th";
-      return NextResponse.redirect(new URL(`/${locale}`, req.url));
+      const forbiddenUrl = new URL(`/${locale}/forbidden`, req.url);
+      forbiddenUrl.searchParams.set("from", pathname);
+      return NextResponse.redirect(forbiddenUrl);
     }
 
     // Instructor route check
     if (instructorRoutes.some((r) => pathnameWithoutLocale.startsWith(r)) && role !== "INSTRUCTOR" && role !== "ADMIN") {
       const locale = pathname.startsWith("/en") ? "en" : "th";
-      return NextResponse.redirect(new URL(`/${locale}`, req.url));
+      const forbiddenUrl = new URL(`/${locale}/forbidden`, req.url);
+      forbiddenUrl.searchParams.set("from", pathname);
+      return NextResponse.redirect(forbiddenUrl);
     }
   }
 
